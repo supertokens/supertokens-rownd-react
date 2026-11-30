@@ -16,3 +16,19 @@ describe('Hub API version configuration', () => {
     expect(window._rphConfig).toContainEqual(['setApiVersion', apiVersion ?? '2026-11-16']);
   });
 });
+
+describe('Blocked site data', () => {
+  it('falls back to the default hub URL when localStorage access throws', () => {
+    window._rphConfig = [];
+    const append = document.body.appendChild.bind(document.body);
+    vi.spyOn(document.body, 'appendChild').mockImplementation(node => node.nodeName === 'SCRIPT' ? node : append(node));
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('The operation is insecure.', 'SecurityError');
+    });
+    renderHook(() => HubScriptInjector({
+      appKey: 'test', stateListener: () => {},
+      supertokens: { appInfo: { apiDomain: 'https://example.com' } },
+    }));
+    expect(window._rphConfig).toContainEqual(['setBaseUrl', 'https://rownd-hub.supertokens.com']);
+  });
+});
