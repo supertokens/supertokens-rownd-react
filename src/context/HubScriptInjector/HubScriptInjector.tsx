@@ -15,6 +15,15 @@ function setConfigValue(key: string, value: any) {
   window?._rphConfig.push([key, value]);
 }
 
+// Safari throws a SecurityError on any localStorage access when site data is blocked.
+function readStorage(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Default API version for new SDK releases.
  * This controls which Hub features are enabled by default.
@@ -61,7 +70,7 @@ export default function HubScriptInjector({
 
     const _rphConfig = (window._rphConfig = window._rphConfig || []);
     const baseUrl =
-      window.localStorage.getItem('rph_base_url_override') ||
+      readStorage('rph_base_url_override') ||
       hubUrlOverride ||
       'https://rownd-hub.supertokens.com';
     _rphConfig.push(['setBaseUrl', baseUrl]);
@@ -92,7 +101,7 @@ export default function HubScriptInjector({
       d.body.appendChild(m);
     }
 
-    if (window.localStorage.getItem('rph_log_level') === 'debug') {
+    if (readStorage('rph_log_level') === 'debug') {
       console.debug('[debug] hubConfig:', window._rphConfig);
     }
 
